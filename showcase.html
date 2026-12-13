@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lost Tide — Yeni Tasarım Vitrini</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#0d1420; color:#e8eef4; font-family: Georgia, 'Times New Roman', serif; }
+  header { padding:34px 24px 10px; text-align:center; }
+  header h1 { margin:0; font-size:34px; letter-spacing:2px; color:#f6e7b2; }
+  header p { color:#9fd7e8; margin:8px 0 0; font-family: monospace; font-size:13px; }
+  section { max-width:1180px; margin:0 auto; padding:22px 20px 8px; }
+  h2 { color:#ffdca0; border-bottom:1px solid #2a3d52; padding-bottom:8px; font-size:22px; letter-spacing:1px; }
+  .grid { display:flex; flex-wrap:wrap; gap:18px; }
+  .card { background:#121c2a; border:1px solid #2a3d52; border-radius:10px; padding:12px; text-align:center; }
+  .card .name { margin-top:8px; font-size:14px; color:#ffe9a8; }
+  .card .sub { font-family:monospace; font-size:11px; color:#8fb8c8; margin-top:2px; }
+  .frame { width:120px; height:150px; margin:0 auto; background-repeat:no-repeat; image-rendering:auto; }
+  .sheetimg { width:300px; max-width:100%; }
+  .bgimg { width:100%; border-radius:8px; border:1px solid #2a3d52; }
+  .bgcard { margin-bottom:22px; }
+  .bgcard .name { font-size:15px; color:#ffe9a8; margin:0 0 8px; font-family:monospace; }
+  .shot { width:32%; border-radius:8px; border:1px solid #2a3d52; }
+  footer { text-align:center; color:#6f93a8; font-family:monospace; font-size:12px; padding:26px 10px 40px; }
+  .anims { display:flex; flex-wrap:wrap; gap:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE LOST TIDE — YENİ TASARIMLAR</h1>
+  <p>Karakterler sıfırdan tasarlandı (160×200 eklemli profil animasyonları) · Arka planlar sahneye özel üretildi (1920×540)</p>
+</header>
+
+<section>
+  <h2>Karakterler — Animasyonlar (canlı)</h2>
+  <div class="anims" id="playerAnims"></div>
+  <h2 style="margin-top:26px">Karakterler — Kadrosu</h2>
+  <div class="grid" id="roster"></div>
+  <h2 style="margin-top:26px">Karakter Sayfaları (bütün sheet)</h2>
+  <div class="grid" id="sheets"></div>
+</section>
+
+<section id="backgrounds">
+  <h2>Arka Planlar (sıfırdan)</h2>
+  <div id="bgList"></div>
+</section>
+
+<section>
+  <h2>Oyun İçi Görüntüler</h2>
+  <div class="grid" id="shots"></div>
+</section>
+
+<footer>tools/design_characters.py · tools/design_backgrounds.py ile üretildi — public/assets/</footer>
+
+<script>
+const roster = [
+  ['player','Kael (oyuncu)'],['npc_maren','Maren'],['npc_toma','Toma'],['npc_sera','Sera'],
+  ['npc_lio','Lio'],['npc_ece','Ece'],['npc_riza','Rıza'],['npc_nori','Nori'],
+  ['npc_mina','Mina'],['npc_farid','Farid'],['npc_aras','Dr. Aras']
+];
+const anims = [
+  ['player','Idle',0,0,5],['player','Yürüme',2,12,17],['player','Koşma',3,18,23],
+  ['player','Yüzme (dalış)',4,24,29],['player','Etkileşim',6,36,41],['player','Toplama',7,42,47]
+];
+
+// animated player frames
+const pa = document.getElementById('playerAnims');
+anims.forEach(([key,label,row,start,end]) => {
+  const card = document.createElement('div'); card.className = 'card';
+  const fr = document.createElement('div'); fr.className = 'frame';
+  fr.style.backgroundImage = `url(assets/sprites/${key}.png)`;
+  fr.style.backgroundSize = '720px 1350px';
+  card.appendChild(fr);
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = label; card.appendChild(nm);
+  pa.appendChild(card);
+  let cur = start;
+  const tick = () => {
+    const col = cur % 6, rw = Math.floor(cur / 6);
+    fr.style.backgroundPosition = `${-col*120}px ${-rw*150}px`;
+    cur = cur >= end ? start : cur + 1;
+  };
+  tick(); setInterval(tick, 140);
+});
+
+// roster: idle frame + gesture frame (row1) side by side
+const ro = document.getElementById('roster');
+roster.forEach(([key,label]) => {
+  const card = document.createElement('div'); card.className = 'card';
+  [0, 6].forEach(fi => {
+    const fr = document.createElement('div'); fr.className = 'frame';
+    fr.style.display = 'inline-block'; fr.style.margin = '0 3px';
+    fr.style.backgroundImage = `url(assets/sprites/${key}.png)`;
+    fr.style.backgroundSize = '720px 1350px';
+    fr.style.backgroundPosition = `${-(fi%6)*120}px ${-Math.floor(fi/6)*150}px`;
+    card.appendChild(fr);
+  });
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = label; card.appendChild(nm);
+  const sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = 'idle · özel hareket'; card.appendChild(sb);
+  ro.appendChild(card);
+});
+
+// full sheets
+const sh = document.getElementById('sheets');
+roster.forEach(([key,label]) => {
+  const card = document.createElement('div'); card.className = 'card';
+  const img = document.createElement('img'); img.className = 'sheetimg'; img.alt = label;
+  img.src = `assets/sprites/${key}.png`;
+  card.appendChild(img);
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = label; card.appendChild(nm);
+  sh.appendChild(card);
+});
+
+// backgrounds
+const bgs = [
+  ['tokyo_lab_bg','Tokyo — Helios Laboratuvarı'],['icecave_bg','Buz Mağarası'],
+  ['antarctica_base_bg','Antarktika — Helios Üssü'],['cistern_bg','İstanbul — Sarnıç-7'],
+  ['tokyo_rooftop_bg','Tokyo — Çatı (skyline)'],['tokyo_bg','Tokyo — Neon Sokak'],
+  ['istanbul_bg','İstanbul — Sisli Liman'],['sahara_bg','Sahra — Gözlemevi / Kazı'],
+  ['antarctica_bg','Antarktika — Donmuş Kapı'],['nexus_bg','Nexus — Dalgakalp Çekirdeği']
+];
+const bl = document.getElementById('bgList');
+bgs.forEach(([name,label]) => {
+  const div = document.createElement('div'); div.className = 'bgcard';
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = label; div.appendChild(nm);
+  const img = document.createElement('img'); img.className = 'bgimg'; img.alt = label; img.src = `assets/backgrounds/${name}.png`;
+  div.appendChild(img); bl.appendChild(div);
+});
+
+// in-game shots if present
+const shots = ['shots/f-village.png','shots/f-underwater.png','shots/f-tokyolab.png','shots/f-icecave.png','shots/f-antarcticabase.png','shots/f-cistern.png','shots/f-tokyorooftop.png','shots/f-tokyo.png','shots/f-istanbul.png','shots/f-morocco.png','shots/f-antarctica.png','shots/f-nexus.png'];
+const sg = document.getElementById('shots');
+shots.forEach(s => {
+  const img = document.createElement('img'); img.className = 'shot'; img.alt = s; img.src = s;
+  img.onerror = () => img.remove();
+  sg.appendChild(img);
+});
+</script>
+</body>
+</html>
